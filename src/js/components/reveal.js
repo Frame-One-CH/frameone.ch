@@ -11,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
     // reveals one after another instead of all on the same frame.
     const groups = new Map();
 
+
     document.querySelectorAll('.js-scroll-reveal').forEach((el) => {
       const splitText = SplitText.create(el, {
         type: 'lines',
