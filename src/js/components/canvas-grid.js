@@ -333,14 +333,17 @@ export class CanvasGrid {
   }
 
   keydown(e) {
-    if (e.key === 'Escape' && this.detail.isOpen) {
-      this.detail.close();
+    if (this.detail.isOpen) {
+      if (e.key === 'Escape') {
+        this.detail.close();
+      }
+
       return;
     }
 
     const direction = KEY_DIRECTIONS[e.key];
 
-    if (!direction || this.detail.isOpen) {
+    if (!direction) {
       return;
     }
 
