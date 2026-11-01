@@ -18,9 +18,11 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 export const WRAP_MARGIN = 300;
 
 export class CanvasPan {
-  constructor(viewport, options = {}) {
-    this.viewport = viewport;
+  constructor(options = {}) {
     this.options = { ...DEFAULTS, ...options };
+
+    this.viewport = { width: 0, height: 0 };
+    this.resize();
 
     this.current = { x: 0, y: 0 };
     this.target = { x: 0, y: 0 };
@@ -30,6 +32,11 @@ export class CanvasPan {
     this.items = [];
     this.step = { x: 0, y: 0 };
     this.isFrozen = false;
+  }
+
+  resize() {
+    this.viewport.width = window.innerWidth;
+    this.viewport.height = window.innerHeight;
   }
 
   // Called on every build, so a rebuilt grid never pans against stale geometry.

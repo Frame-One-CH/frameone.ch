@@ -48,8 +48,7 @@ export class CanvasGrid {
       return;
     }
 
-    this.viewport = { width: window.innerWidth, height: window.innerHeight };
-    this.pan = new CanvasPan(this.viewport, this.options);
+    this.pan = new CanvasPan(this.options);
 
     // Where the last press started, and where the pan was then. It outlives
     // the press: the click that follows the release runs its tap test on it.
@@ -119,14 +118,16 @@ export class CanvasGrid {
       });
     });
 
+    const { width, height } = this.pan.viewport;
+
     this.pan.setItems(this.items, { x: tileWidth, y: rows * stepY });
-    this.pan.moveTo(this.viewport.width * -0.1, this.viewport.height * -0.1);
+    this.pan.moveTo(width * -0.1, height * -0.1);
   }
 
   resolveGap() {
     const { gap, gapMobile, gapBreakpoint } = this.options;
 
-    return this.viewport.width < gapBreakpoint ? gapMobile : gap;
+    return this.pan.viewport.width < gapBreakpoint ? gapMobile : gap;
   }
 
   mediaWidth(source) {
@@ -359,8 +360,7 @@ export class CanvasGrid {
   // wrap steps. A rebuild resets the pan, so it waits while the detail view
   // holds the screen; the detail calls back in here once it closes.
   resize() {
-    this.viewport.width = window.innerWidth;
-    this.viewport.height = window.innerHeight;
+    this.pan.resize();
 
     if (this.detail.isOpen || this.resolveGap() === this.gap) {
       return;
@@ -383,7 +383,7 @@ export class CanvasGrid {
     this.intro = playIntro(
       this.el,
       this.pan.visibleItems(),
-      this.viewport,
+      this.pan.viewport,
       this.options,
     );
   }
@@ -419,7 +419,7 @@ export class CanvasGrid {
 
     const { x, y } = this.pan.positionOf(item);
 
-    const { width, height } = this.viewport;
+    const { width, height } = this.pan.viewport;
 
     let shiftX = 0;
     let shiftY = 0;
