@@ -1,7 +1,7 @@
 @mixin button-border-highlight {
   transform: scale3d(1.02, 1.02, 1);
   border-color: var(--theme-foreground);
-  background-color: rgb(255, 255, 255, 0.02);
+  background-color: rgb(255 255 255 / 2%);
 }
 
 .button {
