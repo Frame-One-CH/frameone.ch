@@ -132,7 +132,8 @@ export class CanvasGrid {
 
   mediaWidth(source) {
     const ratio =
-      Number(source.dataset.width) / Number(source.dataset.height) || 1;
+      Number(source.getAttribute('width')) /
+        Number(source.getAttribute('height')) || 1;
 
     return Math.round(this.options.mediaHeight * ratio);
   }
@@ -151,11 +152,10 @@ export class CanvasGrid {
       el.setAttribute('aria-label', source.dataset.label);
     }
 
+    // The source's src already carries the poster fragment a video needs.
     const media = document.createElement(isVideo ? 'video' : 'img');
     media.className = 'canvas-grid__media';
-    media.src = isVideo
-      ? `${source.getAttribute('src')}#t=${POSTER_TIME}`
-      : source.getAttribute('src');
+    media.src = source.getAttribute('src');
 
     if (isVideo) {
       media.muted = true;
