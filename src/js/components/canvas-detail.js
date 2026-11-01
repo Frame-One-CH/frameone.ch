@@ -205,7 +205,7 @@ export class CanvasDetail {
       .forEach((other) => {
         const { x, y } = this.pan.positionOf(other);
 
-        this.timeline.to(other.el, { x, y, rotation: 0, ...this.tween }, 0);
+        this.timeline.to(other.el, { x, y, ...this.tween }, 0);
       });
 
     this.el.classList.remove('is-detail-open');
@@ -247,7 +247,7 @@ export class CanvasDetail {
 
         this.timeline.fromTo(
           other.el,
-          { x, y, rotation: 0 },
+          { x, y },
           {
             x: x + offset.x,
             y: y + offset.y,
@@ -271,7 +271,7 @@ export class CanvasDetail {
 
   settleClosed(item) {
     this.pan.items.forEach((other) => {
-      gsap.set(other.el, { clearProps: 'x,y,rotation,transform' });
+      gsap.set(other.el, { clearProps: 'x,y,transform' });
       other.isPushed = false;
     });
 
