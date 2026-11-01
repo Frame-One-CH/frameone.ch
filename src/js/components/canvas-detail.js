@@ -120,7 +120,8 @@ export class CanvasDetail {
 
     this.el.classList.add('is-transitioning');
 
-    // The tweens below measure from the layout, so the pan settles first.
+    // The tweens below measure where the tiles are, so the pan comes to rest
+    // first.
     this.pan.freeze();
 
     this.timeline = gsap.timeline({
@@ -228,7 +229,7 @@ export class CanvasDetail {
 
     // Every tile the wrap still keeps alive, not just the ones fully inside the
     // edges: a tile straddling an edge is on screen and must be thrown too.
-    // Fast keyboard nav lands tiles here, because the settle before an open
+    // Fast keyboard nav lands tiles here, because the freeze before an open
     // jumps the pan far enough to bring a whole row in from the margin.
     this.pushed = this.pan
       .visibleItems(WRAP_MARGIN)

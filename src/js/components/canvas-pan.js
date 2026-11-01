@@ -91,28 +91,15 @@ export class CanvasPan {
     return this.drag.active;
   }
 
-  // Jump an in-flight ease to its target, so anything about to measure the
-  // layout sees the position that was asked for. Tabbing to an off-screen tile
-  // starts a glide that Enter would otherwise interrupt mid-flight.
-  settle() {
-    this.current.x = this.last.x = this.target.x;
-    this.current.y = this.last.y = this.target.y;
-
-    this.items.forEach((item) => {
-      item.lagX = 0;
-      item.lagY = 0;
-    });
-
-    this.render();
-  }
-
-  // Hold the pan still while something else owns the screen. The redraw
-  // commits the cleared lag, which whatever takes over measures against.
+  // Hold the pan still while something else owns the screen. An in-flight
+  // ease jumps to its target first, so whatever takes over measures the
+  // position that was asked for: tabbing to an off-screen tile starts a glide
+  // that Enter would otherwise interrupt mid-flight. The redraw commits the
+  // cleared lag along with it.
   freeze() {
     this.isFrozen = true;
 
-    this.target.x = this.last.x = this.current.x;
-    this.target.y = this.last.y = this.current.y;
+    this.moveTo(this.target.x, this.target.y);
 
     this.items.forEach((item) => {
       item.lagX = 0;
