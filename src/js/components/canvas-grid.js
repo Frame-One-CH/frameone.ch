@@ -52,16 +52,11 @@ export class CanvasGrid {
     this.pan = new CanvasPan(this.viewport, this.options);
     this.pointer = { x: 0, y: 0 };
 
-    this.needsRebuild = false;
     this.intro = null;
 
     this.detail = new CanvasDetail(el, this.pan, this.options);
-    // A resize deferred by the detail view is taken now the pan is free.
-    this.detail.onClosed = () => {
-      if (this.needsRebuild) {
-        this.rebuild();
-      }
-    };
+    // A resize the detail view held back is taken now the pan is free.
+    this.detail.onClosed = () => this.resize();
 
     this.build();
     this.addEvents();
@@ -353,19 +348,14 @@ export class CanvasGrid {
     this.pan.by(direction.x * KEY_STEP, direction.y * KEY_STEP);
   }
 
+  // Only a change to the resolved gap invalidates the per-row slack and the
+  // wrap steps. A rebuild resets the pan, so it waits while the detail view
+  // holds the screen; the detail calls back in here once it closes.
   resize() {
     this.viewport.width = window.innerWidth;
     this.viewport.height = window.innerHeight;
 
-    // Only a change to the resolved gap invalidates the per-row slack and the
-    // wrap steps. A rebuild resets the pan, so it defers until the detail
-    // view gives the screen back.
-    if (this.resolveGap() === this.gap) {
-      return;
-    }
-
-    if (this.detail.isOpen) {
-      this.needsRebuild = true;
+    if (this.detail.isOpen || this.resolveGap() === this.gap) {
       return;
     }
 
@@ -375,8 +365,6 @@ export class CanvasGrid {
   // Throws away the DOM the intro is holding, so the intro is stood down
   // first. The tiles' listeners come back with the new elements.
   rebuild() {
-    this.needsRebuild = false;
-
     this.finishIntro();
     this.build();
     this.pan.render();
