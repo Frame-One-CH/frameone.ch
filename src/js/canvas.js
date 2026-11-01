@@ -11,5 +11,5 @@ const lenis = new Lenis({
 });
 
 document.querySelectorAll('.canvas-grid').forEach((el) => {
-  new CanvasGrid(el, { lenis });
+  new CanvasGrid(el, lenis);
 });

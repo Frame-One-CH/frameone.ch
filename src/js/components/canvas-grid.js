@@ -35,22 +35,17 @@ const KEY_DIRECTIONS = {
 };
 
 export class CanvasGrid {
-  constructor(el, options = {}) {
+  // The canvas pans on Lenis's normalized wheel deltas.
+  constructor(el, lenis, options = {}) {
     this.el = el;
+    this.lenis = lenis;
     this.options = { ...DEFAULTS, ...options };
-
-    // The canvas pans on Lenis's normalized wheel deltas.
-    this.lenis = this.options.lenis;
 
     this.container = el.querySelector('.canvas-grid__container');
     this.sources = Array.from(el.querySelectorAll('[data-canvas-media]'));
 
     if (!this.container || !this.sources.length) {
       return;
-    }
-
-    if (!this.lenis) {
-      throw new Error('CanvasGrid requires a Lenis instance to pan on.');
     }
 
     this.viewport = { width: window.innerWidth, height: window.innerHeight };
