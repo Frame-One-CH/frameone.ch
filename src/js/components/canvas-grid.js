@@ -195,7 +195,6 @@ export class CanvasGrid {
       // or they fold over at different moments and the lattice tears.
       lagX: 0,
       lagY: 0,
-      isPushed: false,
     };
 
     // A rebuild replaces every element, so binding here is what keeps a

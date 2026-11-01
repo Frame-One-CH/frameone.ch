@@ -72,6 +72,8 @@ export class CanvasDetail {
     this.state = 'idle'; // 'idle' | 'opening' | 'open' | 'closing'
 
     this.item = null;
+    // The tiles thrown clear by the open, which the close brings back.
+    this.pushed = [];
     this.timeline = null;
     this.player = null;
     this.onClosed = null;
@@ -200,13 +202,11 @@ export class CanvasDetail {
 
     this.flipMediaInto(item.el, false);
 
-    this.pan.items
-      .filter((other) => other.isPushed)
-      .forEach((other) => {
-        const { x, y } = this.pan.positionOf(other);
+    this.pushed.forEach((other) => {
+      const { x, y } = this.pan.positionOf(other);
 
-        this.timeline.to(other.el, { x, y, ...this.tween }, 0);
-      });
+      this.timeline.to(other.el, { x, y, ...this.tween }, 0);
+    });
 
     this.el.classList.remove('is-detail-open');
     document.documentElement.classList.remove('is-canvas-detail-open');
@@ -231,31 +231,25 @@ export class CanvasDetail {
     // edges: a tile straddling an edge is on screen and must be thrown too.
     // Fast keyboard nav lands tiles here, because the settle before an open
     // jumps the pan far enough to bring a whole row in from the margin.
-    this.pan
+    this.pushed = this.pan
       .visibleItems(WRAP_MARGIN)
-      .filter((other) => other !== item)
-      .forEach((other) => {
-        const offset = pushOffset(
-          other.el.getBoundingClientRect(),
-          targetRect,
-          distance,
-        );
+      .filter((other) => other !== item);
 
-        const { x, y } = this.pan.positionOf(other);
+    this.pushed.forEach((other) => {
+      const offset = pushOffset(
+        other.el.getBoundingClientRect(),
+        targetRect,
+        distance,
+      );
+      const { x, y } = this.pan.positionOf(other);
 
-        other.isPushed = true;
-
-        this.timeline.fromTo(
-          other.el,
-          { x, y },
-          {
-            x: x + offset.x,
-            y: y + offset.y,
-            ...this.tween,
-          },
-          0,
-        );
-      });
+      this.timeline.fromTo(
+        other.el,
+        { x, y },
+        { x: x + offset.x, y: y + offset.y, ...this.tween },
+        0,
+      );
+    });
   }
 
   // Move the media between tile and detail wrapper, tweening it to where it
@@ -270,10 +264,11 @@ export class CanvasDetail {
   }
 
   settleClosed(item) {
-    this.pan.items.forEach((other) => {
-      gsap.set(other.el, { clearProps: 'x,y,transform' });
-      other.isPushed = false;
-    });
+    gsap.set(
+      this.pushed.map((other) => other.el),
+      { clearProps: 'x,y,transform' },
+    );
+    this.pushed = [];
 
     gsap.set(item.el, { clearProps: 'zIndex,pointerEvents' });
 
@@ -287,7 +282,7 @@ export class CanvasDetail {
     this.timeline = null;
 
     this.pan.thaw();
-    // Clearing the transforms above leaves the items untransformed, so redraw
+    // Clearing the transforms above leaves the tiles untransformed, so redraw
     // before the browser paints: otherwise they flash at the container origin
     // for one frame before the loop catches up.
     this.pan.render();
