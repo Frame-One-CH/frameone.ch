@@ -54,23 +54,12 @@ export class CanvasGrid {
       throw new Error('CanvasGrid requires a Lenis instance to pan on.');
     }
 
-    this.reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-
     this.viewport = { width: window.innerWidth, height: window.innerHeight };
     this.pan = new CanvasPan(this.viewport, this.options);
     this.pointer = { x: 0, y: 0 };
 
     this.needsRebuild = false;
     this.intro = null;
-
-    // Without motion the canvas is a plain static grid: no pan loop, no intro,
-    // no detail view, and so nothing below to wire.
-    if (this.reducedMotion) {
-      this.buildStatic();
-      return;
-    }
 
     this.detail = new CanvasDetail(el, this.pan, this.options);
     // A resize deferred by the detail view is taken now the pan is free.
@@ -84,24 +73,6 @@ export class CanvasGrid {
     this.addEvents();
     this.tick();
     this.playIntro();
-  }
-
-  // Tiles are not controls here, so they leave the tab order and the visible
-  // caption becomes each one's only label.
-  buildStatic() {
-    this.el.classList.add('canvas-grid--static');
-
-    this.build();
-
-    this.items.forEach((item) => {
-      item.el.disabled = true;
-      item.el.removeAttribute('aria-label');
-      item.el
-        .querySelector('.canvas-grid__caption')
-        ?.removeAttribute('aria-hidden');
-    });
-
-    this.pan.render();
   }
 
   build() {
@@ -242,10 +213,6 @@ export class CanvasGrid {
   }
 
   bindItem(item) {
-    if (this.reducedMotion) {
-      return;
-    }
-
     if (item.isVideo) {
       item.el.addEventListener('pointerenter', () => {
         this.startHoverPlayback(item);
@@ -298,10 +265,6 @@ export class CanvasGrid {
   }
 
   addEvents() {
-    if (this.reducedMotion) {
-      return;
-    }
-
     this.onVirtualScroll = this.virtualScroll.bind(this);
     this.onPointerDown = this.pointerDown.bind(this);
     this.onPointerMove = this.pointerMove.bind(this);
@@ -466,7 +429,7 @@ export class CanvasGrid {
   // nothing to do with where the wrap has put a tile, so this is what keeps
   // the focused one visible.
   focusItem(item) {
-    if (this.reducedMotion || this.detail.isOpen) {
+    if (this.detail.isOpen) {
       return;
     }
 
@@ -496,15 +459,10 @@ export class CanvasGrid {
     this.pan.shiftBy(shiftX, shiftY);
   }
 
-  // The static build starts no loop, wires no input and opens no detail, so
-  // each of these is a no-op there.
   destroy() {
     cancelAnimationFrame(this.raf);
     this.finishIntro();
-    this.detail?.destroy();
-
-    if (!this.reducedMotion) {
-      this.removeEvents();
-    }
+    this.detail.destroy();
+    this.removeEvents();
   }
 }

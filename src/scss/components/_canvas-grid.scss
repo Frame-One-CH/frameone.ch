@@ -66,7 +66,7 @@
     outline-offset: 4px;
   }
 
-  .canvas-grid:not(.canvas-grid--static, .is-revealed) & {
+  .canvas-grid:not(.is-revealed) & {
     opacity: 0;
   }
 
@@ -218,40 +218,5 @@
 
   .canvas-grid.is-detail-settled & {
     opacity: 1;
-  }
-}
-
-.canvas-grid--static {
-  overflow: auto;
-  cursor: default;
-  touch-action: auto;
-
-  .canvas-grid__container {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: var(--spacing-base);
-    height: auto;
-    padding: var(--spacing-base);
-  }
-
-  .canvas-grid__item {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    width: auto !important;
-    height: auto !important;
-    transform: none !important;
-    cursor: default;
-  }
-
-  .canvas-grid__media {
-    height: auto;
-  }
-
-  .canvas-grid__caption {
-    position: static;
-    text-align: left;
-    opacity: 1;
-    transform: none;
   }
 }
