@@ -188,13 +188,6 @@ export class CanvasGrid {
       y: position.y,
       width,
       height,
-      extraX: 0,
-      extraY: 0,
-      // How far behind the shared pan this tile is, in pixels. Drawn from,
-      // never wrapped on: the wrap must see every tile at the same position
-      // or they fold over at different moments and the lattice tears.
-      lagX: 0,
-      lagY: 0,
     };
 
     // A rebuild replaces every element, so binding here is what keeps a

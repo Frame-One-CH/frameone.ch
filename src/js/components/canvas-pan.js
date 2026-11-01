@@ -17,6 +17,21 @@ const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 // is filled before the gap can show.
 export const WRAP_MARGIN = 300;
 
+// The whole steps that bring a tile back within the margin of an extent.
+const wrapShift = (position, size, extent, step) => {
+  let shift = 0;
+
+  while (position + shift + size + WRAP_MARGIN < 0) {
+    shift += step;
+  }
+
+  while (position + shift - WRAP_MARGIN > extent) {
+    shift -= step;
+  }
+
+  return shift;
+};
+
 export class CanvasPan {
   constructor(options = {}) {
     this.options = { ...DEFAULTS, ...options };
@@ -29,7 +44,11 @@ export class CanvasPan {
     // Last frame's position; the stagger reads direction and speed off it.
     this.last = { x: 0, y: 0 };
 
-    this.items = [];
+    // Per item, what the pan alone tracks: the whole steps the wrap has moved
+    // it by, and how far behind the shared pan it is drawn. Lag is drawn
+    // from, never wrapped on: the wrap must see every tile at the same
+    // position or they fold over at different moments and the lattice tears.
+    this.tiles = new Map();
     this.step = { x: 0, y: 0 };
     this.isFrozen = false;
   }
@@ -41,7 +60,9 @@ export class CanvasPan {
 
   // Called on every build, so a rebuilt grid never pans against stale geometry.
   setItems(items, step) {
-    this.items = items;
+    this.tiles = new Map(
+      items.map((item) => [item, { wrapX: 0, wrapY: 0, lagX: 0, lagY: 0 }]),
+    );
     this.step = step;
   }
 
@@ -70,9 +91,9 @@ export class CanvasPan {
 
     this.moveTo(this.target.x, this.target.y);
 
-    this.items.forEach((item) => {
-      item.lagX = 0;
-      item.lagY = 0;
+    this.tiles.forEach((tile) => {
+      tile.lagX = 0;
+      tile.lagY = 0;
     });
 
     this.render();
@@ -83,9 +104,11 @@ export class CanvasPan {
   }
 
   positionOf(item) {
+    const { wrapX, wrapY } = this.tiles.get(item);
+
     return {
-      x: item.x + this.current.x + item.extraX,
-      y: item.y + this.current.y + item.extraY,
+      x: item.x + this.current.x + wrapX,
+      y: item.y + this.current.y + wrapY,
     };
   }
 
@@ -95,7 +118,7 @@ export class CanvasPan {
   visibleItems(margin = 0) {
     const { width, height } = this.viewport;
 
-    return this.items.filter((item) => {
+    return [...this.tiles.keys()].filter((item) => {
       const { x, y } = this.positionOf(item);
 
       return (
@@ -152,7 +175,7 @@ export class CanvasPan {
     const { width, height } = this.viewport;
     const reach = Math.hypot(width, height) / 2;
 
-    this.items.forEach((item) => {
+    this.tiles.forEach((tile, item) => {
       let share = 0;
 
       if (engagement && reach) {
@@ -171,8 +194,8 @@ export class CanvasPan {
 
       // Take on this frame's share, then shed what is carried. The two balance
       // during a throw; the second wins once it stops.
-      item.lagX += movedX * share - item.lagX * ease;
-      item.lagY += movedY * share - item.lagY * ease;
+      tile.lagX += movedX * share - tile.lagX * ease;
+      tile.lagY += movedY * share - tile.lagY * ease;
     });
   }
 
@@ -181,32 +204,17 @@ export class CanvasPan {
   render() {
     const { width, height } = this.viewport;
 
-    this.items.forEach((item) => {
-      let x = item.x + this.current.x + item.extraX;
-      let y = item.y + this.current.y + item.extraY;
+    this.tiles.forEach((tile, item) => {
+      const { x, y } = this.positionOf(item);
 
-      while (x + item.width + WRAP_MARGIN < 0) {
-        item.extraX += this.step.x;
-        x += this.step.x;
-      }
+      const shiftX = wrapShift(x, item.width, width, this.step.x);
+      const shiftY = wrapShift(y, item.height, height, this.step.y);
 
-      while (x - WRAP_MARGIN > width) {
-        item.extraX -= this.step.x;
-        x -= this.step.x;
-      }
+      tile.wrapX += shiftX;
+      tile.wrapY += shiftY;
 
-      while (y + item.height + WRAP_MARGIN < 0) {
-        item.extraY += this.step.y;
-        y += this.step.y;
-      }
-
-      while (y - WRAP_MARGIN > height) {
-        item.extraY -= this.step.y;
-        y -= this.step.y;
-      }
-
-      item.el.style.transform = `translate3d(${x - item.lagX}px, ${
-        y - item.lagY
+      item.el.style.transform = `translate3d(${x + shiftX - tile.lagX}px, ${
+        y + shiftY - tile.lagY
       }px, 0)`;
     });
   }
