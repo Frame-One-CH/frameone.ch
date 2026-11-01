@@ -52,12 +52,11 @@ export function playIntro(el, pan, options = {}) {
     return { finish: () => {} };
   }
 
-  const elements = ordered.map((item) => item.el);
   const media = ordered.map((item) => item.media);
 
-  // Written before the CSS hold lifts: the tween applies its own from-values
-  // only once the delay elapses, and the tiles would flash in at rest until
-  // then.
+  // Written before the CSS hold lifts, and what the tween starts from once
+  // its delay elapses. Left to the tween, the tiles would flash in at rest
+  // until then.
   gsap.set(media, { y: introDistance, opacity: 0 });
 
   // is-animating-media outlives is-intro: it suppresses the media's CSS
@@ -68,9 +67,8 @@ export function playIntro(el, pan, options = {}) {
 
   let timeline = gsap.timeline({ onComplete: () => finish() });
 
-  timeline.fromTo(
+  timeline.to(
     media,
-    { y: introDistance, opacity: 0 },
     { y: 0, opacity: 1, duration: introDuration, ease: introEase, stagger },
     introDelay,
   );
@@ -98,7 +96,6 @@ export function playIntro(el, pan, options = {}) {
     timeline.kill();
     timeline = null;
 
-    gsap.set(elements, { clearProps: 'opacity' });
     // transform is cleared alongside y: clearing y alone leaves GSAP's inline
     // transform in place, which outranks the stylesheet's hover scale.
     gsap.set(media, { clearProps: 'y,opacity,transform' });
