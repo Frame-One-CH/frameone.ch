@@ -227,10 +227,6 @@ export class CanvasGrid {
     });
 
     item.el.addEventListener('click', (e) => {
-      if (this.detail.isAnimating) {
-        return;
-      }
-
       // Enter and Space arrive as a click with no click count and no real
       // coordinates, so they skip the drag test.
       if (e.detail === 0) {
@@ -254,7 +250,7 @@ export class CanvasGrid {
   openDetail(item) {
     this.finishIntro();
     this.pan.settle();
-    this.detail.toggle(item);
+    this.detail.open(item);
   }
 
   addEvents() {

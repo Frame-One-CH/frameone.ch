@@ -2,7 +2,7 @@
 // detail figure and the surrounding tiles are thrown clear, running in
 // reverse on close.
 //
-// It owns the lifecycle state, which the grid reads as isOpen / isAnimating.
+// It owns the lifecycle state, which the grid reads as isOpen.
 // The pan stays frozen throughout, because the tweens measure from the layout.
 
 import { gsap } from 'gsap';
@@ -88,24 +88,16 @@ export class CanvasDetail {
     );
 
     this.layer.addEventListener('click', (e) => {
-      if (e.target === this.layer && !this.isAnimating) {
+      if (e.target === this.layer) {
         this.close();
       }
     });
 
-    this.closeButton.addEventListener('click', () => {
-      if (!this.isAnimating) {
-        this.close();
-      }
-    });
+    this.closeButton.addEventListener('click', () => this.close());
   }
 
   get isOpen() {
     return this.state !== 'idle';
-  }
-
-  get isAnimating() {
-    return this.state === 'opening' || this.state === 'closing';
   }
 
   // The single source of the detail tweens' timing, so open and close cannot
@@ -116,10 +108,8 @@ export class CanvasDetail {
     return { duration, ease };
   }
 
-  toggle(item) {
-    this.isOpen ? this.close() : this.open(item);
-  }
-
+  // Ignored until a close has fully landed: the grid is back in the tab order
+  // and under the pointer as soon as the close starts.
   open(item) {
     if (this.isOpen) {
       return;
@@ -179,8 +169,9 @@ export class CanvasDetail {
     this.closeButton.focus({ preventScroll: true });
   }
 
+  // Ignored mid-flight: a close only reverses a detail that has landed.
   close() {
-    if (this.state !== 'open' || !this.item) {
+    if (this.state !== 'open') {
       return;
     }
 
