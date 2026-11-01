@@ -222,8 +222,16 @@ export class CanvasDetail {
     }
   }
 
+  // The frozen pan draws every tile flush at its position, so the pan's
+  // geometry is the layout the viewer sees, without reading it back.
+  rectOf(item) {
+    const { x, y } = this.pan.positionOf(item);
+
+    return { left: x, top: y, right: x + item.width, bottom: y + item.height };
+  }
+
   pushTiles(item) {
-    const targetRect = item.el.getBoundingClientRect();
+    const targetRect = this.rectOf(item);
     const { width, height } = this.pan.viewport;
     const distance = Math.max(width, height) * PUSH_DISTANCE;
 
@@ -236,11 +244,7 @@ export class CanvasDetail {
       .filter((other) => other !== item);
 
     this.pushed.forEach((other) => {
-      const offset = pushOffset(
-        other.el.getBoundingClientRect(),
-        targetRect,
-        distance,
-      );
+      const offset = pushOffset(this.rectOf(other), targetRect, distance);
       const { x, y } = this.pan.positionOf(other);
 
       this.timeline.fromTo(
