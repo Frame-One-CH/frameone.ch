@@ -44,9 +44,8 @@ export class CanvasGrid {
 
     this.container = el.querySelector('.canvas-grid__container');
     this.sources = Array.from(el.querySelectorAll('[data-canvas-media]'));
-    this.detailLayer = el.querySelector('.canvas-grid__detail');
 
-    if (!this.container || !this.sources.length || !this.detailLayer) {
+    if (!this.container || !this.sources.length) {
       return;
     }
 
