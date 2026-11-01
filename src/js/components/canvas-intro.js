@@ -17,15 +17,16 @@ const DEFAULTS = {
 };
 
 // The reveal opens outwards from where the eye already is.
-const byDistanceFromCentre = (items, viewport) => {
-  const centerX = viewport.width / 2;
-  const centerY = viewport.height / 2;
+const byDistanceFromCentre = (pan) => {
+  const centerX = pan.viewport.width / 2;
+  const centerY = pan.viewport.height / 2;
 
-  return items
+  return pan
+    .visibleItems()
     .map((item) => {
-      const rect = item.el.getBoundingClientRect();
-      const dx = rect.left + rect.width / 2 - centerX;
-      const dy = rect.top + rect.height / 2 - centerY;
+      const { x, y } = pan.positionOf(item);
+      const dx = x + item.width / 2 - centerX;
+      const dy = y + item.height / 2 - centerY;
 
       return { item, distance: Math.hypot(dx, dy) };
     })
@@ -33,7 +34,7 @@ const byDistanceFromCentre = (items, viewport) => {
     .map((entry) => entry.item);
 };
 
-export function playIntro(el, items, viewport, options = {}) {
+export function playIntro(el, pan, options = {}) {
   const {
     introDuration,
     introEase,
@@ -43,13 +44,13 @@ export function playIntro(el, items, viewport, options = {}) {
     introDistance,
   } = { ...DEFAULTS, ...options };
 
-  if (!items.length) {
+  const ordered = byDistanceFromCentre(pan);
+
+  if (!ordered.length) {
     el.classList.add('is-revealed');
 
     return { finish: () => {} };
   }
-
-  const ordered = byDistanceFromCentre(items, viewport);
 
   const elements = ordered.map((item) => item.el);
   const media = ordered.map((item) => item.media);

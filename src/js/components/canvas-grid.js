@@ -373,12 +373,7 @@ export class CanvasGrid {
   playIntro() {
     this.pan.render();
 
-    this.intro = playIntro(
-      this.el,
-      this.pan.visibleItems(),
-      this.pan.viewport,
-      this.options,
-    );
+    this.intro = playIntro(this.el, this.pan, this.options);
   }
 
   finishIntro() {
