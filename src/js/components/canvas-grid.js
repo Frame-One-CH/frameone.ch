@@ -50,7 +50,11 @@ export class CanvasGrid {
 
     this.viewport = { width: window.innerWidth, height: window.innerHeight };
     this.pan = new CanvasPan(this.viewport, this.options);
-    this.pointer = { x: 0, y: 0 };
+
+    // Where the last press started, and where the pan was then. It outlives
+    // the press: the click that follows the release runs its tap test on it.
+    this.press = { x: 0, y: 0, panX: 0, panY: 0 };
+    this.isPressed = false;
 
     this.intro = null;
 
@@ -229,8 +233,8 @@ export class CanvasGrid {
         return;
       }
 
-      const movedX = Math.abs(e.clientX - this.pointer.x);
-      const movedY = Math.abs(e.clientY - this.pointer.y);
+      const movedX = Math.abs(e.clientX - this.press.x);
+      const movedY = Math.abs(e.clientY - this.press.y);
 
       if (movedX < CLICK_THRESHOLD && movedY < CLICK_THRESHOLD) {
         this.openDetail(item);
@@ -285,14 +289,15 @@ export class CanvasGrid {
   }
 
   pointerDown(e) {
-    this.pointer.x = e.clientX;
-    this.pointer.y = e.clientY;
-
     if (this.detail.isOpen) {
       return;
     }
 
-    this.pan.dragStart(e.clientX, e.clientY);
+    this.isPressed = true;
+    this.press.x = e.clientX;
+    this.press.y = e.clientY;
+    this.press.panX = this.pan.target.x;
+    this.press.panY = this.pan.target.y;
 
     this.el.classList.add('is-pressed');
 
@@ -304,11 +309,14 @@ export class CanvasGrid {
   }
 
   pointerMove(e) {
-    if (!this.pan.isDragging) {
+    if (!this.isPressed) {
       return;
     }
 
-    const { movedX, movedY } = this.pan.dragTo(e.clientX, e.clientY);
+    const movedX = e.clientX - this.press.x;
+    const movedY = e.clientY - this.press.y;
+
+    this.pan.to(this.press.panX + movedX, this.press.panY + movedY);
 
     // A press that never clears the threshold is a tap, so the dragging state
     // waits until the pointer has actually travelled.
@@ -321,9 +329,11 @@ export class CanvasGrid {
   }
 
   pointerUp() {
-    if (!this.pan.dragEnd()) {
+    if (!this.isPressed) {
       return;
     }
+
+    this.isPressed = false;
 
     this.el.classList.remove('is-pressed', 'is-pressed-canvas', 'is-dragging');
   }
@@ -384,7 +394,7 @@ export class CanvasGrid {
   }
 
   startHoverPlayback(item) {
-    if (this.pan.isDragging || this.detail.isOpen) {
+    if (this.isPressed || this.detail.isOpen) {
       return;
     }
 
@@ -430,7 +440,11 @@ export class CanvasGrid {
       return;
     }
 
-    this.pan.shiftBy(shiftX, shiftY);
+    // Measured off current, not target, so a shift that interrupts an
+    // in-flight ease still lands where it was asked to.
+    const { current } = this.pan;
+
+    this.pan.to(current.x + shiftX, current.y + shiftY);
   }
 
   destroy() {

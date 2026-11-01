@@ -30,8 +30,6 @@ export class CanvasPan {
     this.items = [];
     this.step = { x: 0, y: 0 };
     this.isFrozen = false;
-
-    this.drag = { active: false, startX: 0, startY: 0, scrollX: 0, scrollY: 0 };
   }
 
   // Called on every build, so a rebuilt grid never pans against stale geometry.
@@ -46,49 +44,13 @@ export class CanvasPan {
     this.current.y = this.target.y = this.last.y = y;
   }
 
+  to(x, y) {
+    this.target.x = x;
+    this.target.y = y;
+  }
+
   by(dx, dy) {
-    this.target.x += dx;
-    this.target.y += dy;
-  }
-
-  // Measured off current, not target, so a shift that interrupts an in-flight
-  // ease still lands where it was asked to.
-  shiftBy(dx, dy) {
-    this.target.x = this.current.x + dx;
-    this.target.y = this.current.y + dy;
-  }
-
-  dragStart(x, y) {
-    this.drag.active = true;
-    this.drag.startX = x;
-    this.drag.startY = y;
-    this.drag.scrollX = this.target.x;
-    this.drag.scrollY = this.target.y;
-  }
-
-  dragTo(x, y) {
-    if (!this.drag.active) {
-      return { movedX: 0, movedY: 0 };
-    }
-
-    const movedX = x - this.drag.startX;
-    const movedY = y - this.drag.startY;
-
-    this.target.x = this.drag.scrollX + movedX;
-    this.target.y = this.drag.scrollY + movedY;
-
-    return { movedX, movedY };
-  }
-
-  dragEnd() {
-    const wasActive = this.drag.active;
-    this.drag.active = false;
-
-    return wasActive;
-  }
-
-  get isDragging() {
-    return this.drag.active;
+    this.to(this.target.x + dx, this.target.y + dy);
   }
 
   // Hold the pan still while something else owns the screen. An in-flight
