@@ -13,15 +13,19 @@ gsap.registerPlugin(ScrollTrigger);
     ease: 'linear',
   });
 
-  window.setTimeout(() => {
-    if (document.documentElement.scrollTop === 0) {
-      gsap.to(scrollHint, {
-        autoAlpha: 1,
-        duration: 1,
-        overwrite: 'auto',
-      });
-    }
-  }, 2500);
+  document.addEventListener(
+    'intro:complete',
+    () => {
+      if (document.documentElement.scrollTop === 0) {
+        gsap.to(scrollHint, {
+          autoAlpha: 1,
+          duration: 1,
+          overwrite: 'auto',
+        });
+      }
+    },
+    { once: true },
+  );
 
   // A tap fires mouseenter too, which would leave the hint stuck enlarged.
   if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {

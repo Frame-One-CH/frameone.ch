@@ -6,6 +6,7 @@ gsap.registerPlugin(ScrollTrigger);
 (() => {
   const navLinks = document.querySelectorAll('.nav__link');
   let isShown = false;
+  let isIntroComplete = false;
 
   // Showing and hiding are separate tweens rather than one reversed: a
   // reversed ease-out plays back as an ease-in, which drags on the way out.
@@ -33,7 +34,18 @@ gsap.registerPlugin(ScrollTrigger);
         document.documentElement.classList.remove('is-scrolled');
       }
 
-      setShown(self.direction > 0);
+      if (isIntroComplete) {
+        setShown(self.direction < 0);
+      }
     },
   });
+
+  document.addEventListener(
+    'intro:complete',
+    () => {
+      isIntroComplete = true;
+      setShown(true);
+    },
+    { once: true },
+  );
 })();

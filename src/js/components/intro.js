@@ -77,5 +77,9 @@ import { SplitText } from 'gsap/SplitText';
       tl.set('.js-intro-title', { autoAlpha: 0 });
       tl.set('.js-scroll-about', { autoAlpha: 1 });
     }
+
+    tl.call(() => {
+      document.dispatchEvent(new CustomEvent('intro:complete'));
+    });
   });
 })();
